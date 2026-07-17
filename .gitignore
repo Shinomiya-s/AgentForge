@@ -1,0 +1,30 @@
+# === API Key 与配置文件 ===
+config.yaml
+
+# === Python 缓存 ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# === 虚拟环境 ===
+venv/
+env/
+ENV/
+.venv/
+
+# === IDE 配置 ===
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# === 操作系统 ===
+.DS_Store
+Thumbs.db
+
+# === 测试与日志 ===
+.pytest_cache/
+*.log
+
+design.md
