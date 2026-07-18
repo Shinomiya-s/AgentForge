@@ -1,3 +1,5 @@
+import json
+
 from .base import LLMInterface, LLMResponse
 import openai
 
@@ -32,13 +34,17 @@ class OpenAICompatibleProvider(LLMInterface):
         """
         try:
             # 1. 调用 API
-            response = self.client.chat.completions.create(
-                model=self.model,
-                messages=messages,
-                temperature=0.7,
-                max_tokens=self.max_tokens,  # 用 self 的，不是 llm_config
-                timeout=30,  # 最多等 30 秒
-            )
+            kwargs = {
+                "model": self.model,
+                "messages": messages,
+                "temperature": 0.7,
+                "max_tokens": self.max_tokens,
+                "timeout": 30,
+            }
+            if tools:
+                kwargs["tools"] = tools
+
+            response = self.client.chat.completions.create(**kwargs)
         except openai.AuthenticationError:
             # API Key 错了
             return LLMResponse(content="错误：API Key 无效，请检查 config.yaml")
@@ -51,12 +57,23 @@ class OpenAICompatibleProvider(LLMInterface):
         except Exception as e:
             # 兜底
             return LLMResponse(content=f"未知错误：{e}")
-        # 2. 把返回结果解析出来
-        response.choices[0].message.content  # LLM 的文本回复
-        response.model  # 实际使用的模型名
-        response.usage.total_tokens  # 总共用了多少 token（计费用）
-        # 3. 包装成 LLMResponse 返回
+            # 解析消息
+        message = response.choices[0].message
+        content = message.content or ""
+
+        # 解析 tool_calls（如果存在）
+        tool_calls = None
+        if hasattr(message, "tool_calls") and message.tool_calls:
+            tool_calls = []
+            for call in message.tool_calls:
+                tool_calls.append({
+                    "id": call.id,
+                    "name": call.function.name,
+                    "arguments": json.loads(call.function.arguments)
+                })
+
         return LLMResponse(
-            content=response.choices[0].message.content,
-            raw=response.model_dump()  # 把整个对象转成 dict，存到 raw 里备用
+            content=content,
+            tool_calls=tool_calls,
+            raw=response.model_dump()
         )

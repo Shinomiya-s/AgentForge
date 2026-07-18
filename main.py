@@ -3,7 +3,9 @@ import yaml
 from agent.cli import CLI
 from agent.memory import Memory
 from agent.llm.openai_provider import OpenAICompatibleProvider
-
+from tools.registry import ToolRegistry
+from tools.built_in.file_tools import read_file_tool, list_files_tool
+from agent.core import AgentCore
 
 def load_config(path="config.yaml"):
     """读取配置文件"""
@@ -30,6 +32,14 @@ def main():
     # 3. 显示欢迎语
     cli.show_welcome()
 
+    # 初始化工具注册表
+    registry = ToolRegistry()
+    registry.register(read_file_tool)
+    registry.register(list_files_tool)
+
+    # 初始化 Agent Core（把 CLI 也传进去，Phase 3 做安全确认时会用到）
+    core = AgentCore(llm, memory, registry, cli)
+
     # 4. 主循环
     while True:
         user_input = cli.get_input()
@@ -44,22 +54,8 @@ def main():
             cli.display("记忆已清空。")
             continue
 
-        # 把用户输入加入记忆
-        memory.add_user(user_input)
-
-        # 构建消息（系统提示 + 历史对话）
-        messages = [
-            {"role": "system", "content": "你是一个 helpful 的 AI 助手。"}
-        ] + memory.get_messages()
-
-        # 调用 LLM
-        response = llm.chat(messages)
-
-        # 显示回复
-        cli.display(response.content)
-
-        # 把回复加入记忆
-        memory.add_assistant(response.content)
+        response = core.run_turn(user_input)
+        cli.display(response)
 
 
 if __name__ == "__main__":
