@@ -4,7 +4,7 @@
   <img src="https://img.shields.io/badge/Python-3.10+-blue?logo=python">
   <img src="https://img.shields.io/badge/Architecture-ReAct-orange">
   <img src="https://img.shields.io/badge/CLI-Interactive-green">
-  <img src="https://img.shields.io/badge/Status-Phase_1_WIP-yellow">
+  <img src="https://img.shields.io/badge/Status-Phase_2_Done,_Phase_3_Ready-yellow">
 </p>
 
 ---
@@ -23,15 +23,15 @@
 |------|------|------|
 | CLI 对话 | 命令行交互式聊天，支持上下文记忆 | 已完成 |
 | 文件读取 | 读取本地文件内容、列出目录 | 已完成 |
-| 文件写入 | 创建/修改文件（高危操作需确认） | 待实现 |
-| 命令执行 | 执行 PowerShell 命令（高危操作需确认） | 待实现 |
-| HTTP 请求 | 访问网页 API、抓取网络数据 | 待实现 |
-| 网页搜索 | 集成搜索引擎查询信息 | 待实现 |
-| 技能系统 | 插件化扩展能力，支持 MCP 协议 | 待实现 |
-| 规划器 | 复杂任务拆解为步骤清单 | 待实现 |
-| 反思机制 | 生成回复后自我检查纠错 | 待实现 |
-| 安全护栏 | 高危操作拦截与用户确认 | 待实现 |
-| 长期记忆 | 向量数据库存储用户偏好与项目背景 | 待实现 |
+| 文件写入 | 创建/修改文件（高危操作需确认） | Phase 3 实现 |
+| 命令执行 | 执行 PowerShell 命令（高危操作需确认） | Phase 3 实现 |
+| HTTP 请求 | 访问网页 API、抓取网络数据 | Phase 4 实现 |
+| 网页搜索 | 集成搜索引擎查询信息 | Phase 4 实现 |
+| 技能系统 | 插件化扩展能力，支持 MCP 协议 | Phase 5 实现 |
+| 规划器 | 复杂任务拆解为步骤清单 | Phase 6 实现 |
+| 反思机制 | 生成回复后自我检查纠错 | Phase 6 实现 |
+| 安全护栏 | 高危操作拦截与用户确认 | Phase 3 实现 |
+| 长期记忆 | 向量数据库存储用户偏好与项目背景 | Phase 7 实现 |
 
 ---
 
@@ -165,13 +165,14 @@ AgentForge/
 
 ## 实现路线图
 
-项目按 7 个阶段渐进实现，当前已完成 **Phase 1**：
+项目按 7 个阶段渐进实现，当前已完成 **Phase 1~2**，Phase 3 进行中：
 
 | 阶段 | 目标 | 里程碑 |
 |------|------|--------|
-| Phase 1 | 让 Agent 能说话 | 基础 CLI 对话、上下文记忆、LLM 对接 |
-| Phase 2 | 让 Agent 有手 | 工具系统、文件读写、ReAct 循环 |
-| Phase 3 | 安全与命令执行 | 安全护栏、PowerShell 命令执行确认 |
+| Phase 1 | 让 Agent 能说话 | 基础 CLI 对话、上下文记忆、LLM 对接 ✅ |
+| Phase 2 | 让 Agent 有手 | 工具系统、ReAct 循环、文件读取 ✅ |
+| Phase 3 | 安全与命令执行 | 安全护栏、PowerShell 命令执行确认 ⏳ |
+| Phase 4 | 上网与摘要记忆 | HTTP 请求、网页搜索、对话摘要 |
 | Phase 4 | 上网与摘要记忆 | HTTP 请求、网页搜索、对话摘要 |
 | Phase 5 | 技能系统与 MCP | 插件化扩展、MCP 协议兼容 |
 | Phase 6 | Planner 与 Reflection | 复杂任务规划、自我纠错、打磨体验 |
