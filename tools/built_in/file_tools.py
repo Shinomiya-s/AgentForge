@@ -13,6 +13,13 @@ def read_file_impl(file_path: str) -> ToolResult:
     except Exception as e:
         return ToolResult(success=False, error=str(e))
 
+def write_file_impl(file_path: str,content: str) -> ToolResult:
+    try:
+        with open(file_path, "w", encoding="utf-8") as f:
+            f.write(content)
+        return ToolResult(success=True, output="写入成功")
+    except Exception as e:
+        return ToolResult(success=False, error="出现异常：" + str(e))
 
 def list_files_impl(directory: str = ".") -> ToolResult:
     try:
@@ -58,4 +65,24 @@ list_files_tool = Tool(
         "required": []
     },
     function=list_files_impl
+)
+
+write_file_tool = Tool(
+    name="write_file",
+    description="写入或覆盖本地文件",
+    parameters={
+        "type": "object",
+        "properties": {
+            "file_path": {
+                "type": "string",
+                "description": "文件的绝对路径或相对路径"
+            },
+            "content": {
+                "type": "string",
+                "description": "要写入的文件内容"
+            }
+        },
+        "required": ["file_path", "content"]
+    },
+    function=write_file_impl
 )

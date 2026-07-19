@@ -3,9 +3,11 @@ import yaml
 from agent.cli import CLI
 from agent.memory import Memory
 from agent.llm.openai_provider import OpenAICompatibleProvider
+from tools.built_in.shell_tools import execute_command_tool
 from tools.registry import ToolRegistry
-from tools.built_in.file_tools import read_file_tool, list_files_tool
+from tools.built_in.file_tools import read_file_tool, list_files_tool, write_file_tool
 from agent.core import AgentCore
+from agent.safety import SafetyLayer, SafetyResult
 
 def load_config(path="config.yaml"):
     """读取配置文件"""
@@ -36,9 +38,34 @@ def main():
     registry = ToolRegistry()
     registry.register(read_file_tool)
     registry.register(list_files_tool)
+    registry.register(write_file_tool)
+    registry.register(execute_command_tool)
+
+    safety_config = config.get("safety", {})
+    level_map = safety_config.get("levels", {})
+
+    # 字符串 → SafetyResult 的转换函数
+    def parse_level(tool_name: str, level: str) -> SafetyResult:
+        if level == "safe":
+            return SafetyResult(action="allow")
+        elif level == "dangerous":
+            return SafetyResult(action="confirm", reason=f"工具 '{tool_name}' 被标记为高危操作")
+        elif level == "medium":
+            return SafetyResult(action="confirm", reason=f"工具 '{tool_name}' 被标记为中危操作")
+        else:
+            # 未知等级，保守策略：要求确认
+            return SafetyResult(action="confirm", reason=f"工具 '{tool_name}' 安全等级未知")
+
+    # 把 config 里的字符串全转成 SafetyResult
+    danger_map = {
+        name: parse_level(name, level)
+        for name, level in level_map.items()
+    }
+
+    safety = SafetyLayer(danger_map)
 
     # 初始化 Agent Core（把 CLI 也传进去，Phase 3 做安全确认时会用到）
-    core = AgentCore(llm, memory, registry, cli)
+    core = AgentCore(llm, memory, registry, cli,safety)
 
     # 4. 主循环
     while True:
