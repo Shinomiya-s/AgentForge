@@ -16,6 +16,13 @@ class AgentCore:
         """
         # 把用户输入加入记忆
         self.memory.add_user(user_input)
+
+        if self.memory.should_summarize():
+            old_msgs = self.memory.get_messages_to_summarize()
+            summary = self._generate_summary(old_msgs)
+            self.memory.apply_summary(summary)
+            self.cli.display(f"📝 已生成对话摘要，保留最近 {self.memory.summary_keep_recent} 条消息。")
+
         # 构建消息列表（系统提示 + 历史对话）
         messages = self._build_messages()
 
@@ -50,7 +57,7 @@ class AgentCore:
             for call in response.tool_calls:
                 tool_name = call["name"]
                 params = call["arguments"]
-
+                self.cli.display(f"🔧 正在调用工具: {tool_name}({params})")
                 # 1. 安全检查
                 safety_result = self.safety.check(tool_name, params)
 
@@ -90,8 +97,59 @@ class AgentCore:
         """
         system_msg = {
             "role": "system",
-            "content": "你是一个 helpful 的 AI 助手。当需要获取信息时，你可以使用可用的工具来完成任务。"
-                       "**重要：不要声称执行了你没有实际调用的操作。如果你需要修改系统设置（如音量），必须调用 execute_command 工具，不能仅通过文本回复。**"
+            "content": """你是一个 helpful 的 AI 助手。
+**重要规则**：
+- 读取文件必须调用 read_file 工具，不能声称自己"看了"
+- 写文件必须调用 write_file 工具，不能声称自己"写了"
+- 运行命令必须调用 execute_command 工具，不能声称自己"运行了"
+- 搜索信息必须调用 search_web 工具，不能声称自己"搜了
+"""
         }
         history = self.memory.get_messages()
         return [system_msg] + history
+
+    def _generate_summary(self, messages: list) -> str:
+        """
+        调用 LLM 把老对话浓缩成一段摘要。
+        异常时返回空字符串，不阻断主流程。
+        """
+        # 1. 把 messages 列表拼成一段易读的对话文本
+        dialogue_lines = []
+        for msg in messages:
+            role = msg.get("role", "")
+            content = msg.get("content", "")
+            if role == "user":
+                dialogue_lines.append(f"用户: {content}")
+            elif role == "assistant":
+                dialogue_lines.append(f"助手: {content}")
+            elif role == "tool":
+                dialogue_lines.append(f"工具结果: {content}")
+            # system 消息跳过，不需要总结
+
+        if not dialogue_lines:
+            return ""
+
+        dialogue_text = "\n".join(dialogue_lines)
+
+        # 2. 构造给 LLM 的摘要任务
+        summary_messages = [
+            {
+                "role": "system",
+                "content": "你是一个对话摘要助手。请总结以下对话的核心内容，不超过200字。保留关键信息：用户在做什么项目或任务、用户的偏好或特殊要求、之前达成的重要结论或决定。"
+            },
+            {
+                "role": "user",
+                "content": f"请总结以下对话：\n\n{dialogue_text}"
+            }
+        ]
+
+        # 3. 调用 LLM，不传 tools
+        try:
+            response = self.llm.chat(summary_messages)  # tools 不传，默认 None
+            if response.content:
+                return response.content.strip()
+            return ""
+        except Exception as e:
+            # 失败时静默处理，下次再试
+            self.cli.display(f"[Summary Memory] 生成摘要失败: {e}")
+            return ""

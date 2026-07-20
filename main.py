@@ -1,13 +1,15 @@
 # main.py
 import yaml
+
 from agent.cli import CLI
-from agent.memory import Memory
-from agent.llm.openai_provider import OpenAICompatibleProvider
-from tools.built_in.shell_tools import execute_command_tool
-from tools.registry import ToolRegistry
-from tools.built_in.file_tools import read_file_tool, list_files_tool, write_file_tool
 from agent.core import AgentCore
+from agent.llm.openai_provider import OpenAICompatibleProvider
+from agent.memory import Memory
 from agent.safety import SafetyLayer, SafetyResult
+from skills.web_search.tools import search_web_tool
+from tools.built_in import BUILT_IN_TOOLS
+from tools.registry import ToolRegistry
+
 
 def load_config(path="config.yaml"):
     """读取配置文件"""
@@ -23,7 +25,11 @@ def main():
 
     # 2. 初始化三个核心模块
     cli = CLI()
-    memory = Memory(max_turns=memory_config["max_turns"])
+    memory = Memory(
+        max_turns=memory_config["max_turns"],
+        summary_threshold=memory_config.get("summary_threshold", 0),
+        summary_keep_recent=memory_config.get("summary_keep_recent", 6)
+    )
     llm = OpenAICompatibleProvider(
         api_key=llm_config["api_key"],
         model=llm_config["model"],
@@ -36,10 +42,9 @@ def main():
 
     # 初始化工具注册表
     registry = ToolRegistry()
-    registry.register(read_file_tool)
-    registry.register(list_files_tool)
-    registry.register(write_file_tool)
-    registry.register(execute_command_tool)
+    for tool in BUILT_IN_TOOLS:
+        registry.register(tool)
+    registry.register(search_web_tool)
 
     safety_config = config.get("safety", {})
     level_map = safety_config.get("levels", {})
@@ -51,7 +56,7 @@ def main():
         elif level == "dangerous":
             return SafetyResult(action="confirm", reason=f"工具 '{tool_name}' 被标记为高危操作")
         elif level == "medium":
-            return SafetyResult(action="confirm", reason=f"工具 '{tool_name}' 被标记为中危操作")
+            return SafetyResult(action="allow")
         else:
             # 未知等级，保守策略：要求确认
             return SafetyResult(action="confirm", reason=f"工具 '{tool_name}' 安全等级未知")
