@@ -1,10 +1,10 @@
-﻿<h1 align="center">AgentForge</h1>
+<h1 align="center">AgentForge</h1>
 <p align="center">一个用于学习与实战的 <b>ReAct 架构 AI Agent</b> 框架</p>
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.10+-blue?logo=python">
   <img src="https://img.shields.io/badge/Architecture-ReAct-orange">
   <img src="https://img.shields.io/badge/CLI-Interactive-green">
-  <img src="https://img.shields.io/badge/Status-Phase_4_Done,_Phase_5_In_Progress-brightgreen">
+  <img src="https://img.shields.io/badge/Status-Phase_5_Core_Done,_Phase_6_In_Progress-brightgreen">
 </p>
 
 ---
@@ -28,7 +28,7 @@
 | HTTP 请求 | 访问网页 API、抓取网络数据 | ✅ 已完成 |
 | 网页搜索 | 集成 DuckDuckGo 搜索引擎查询信息 | ✅ 已完成（国内网络可能超时，后续优化） |
 | 摘要记忆 | 对话过长时自动摘要，防止上下文溢出 | ✅ 已完成 |
-| 技能系统 | 插件化扩展能力，支持 MCP 协议 | Phase 5 实现 |
+| 技能系统 | 插件化扩展能力，支持 MCP 协议 | ✅ 已完成 |
 | 规划器 | 复杂任务拆解为步骤清单 | Phase 6 实现 |
 | 反思机制 | 生成回复后自我检查纠错 | Phase 6 实现 |
 | 安全护栏 | 高危操作拦截与用户确认 | ✅ 已完成 |
@@ -161,12 +161,15 @@ AgentForge/
 | `pyyaml` | 读取 `config.yaml` 配置 |
 | `colorama` | 终端彩色输出 |
 | `pytest` | 单元测试框架 |
+| `requests` | HTTP 请求库 |
+| `beautifulsoup4` | HTML 解析与清理 |
+| `ddgs` | DuckDuckGo 搜索（技能系统依赖） |
 
 ---
 
 ## 实现路线图
 
-项目按 7 个阶段渐进实现，当前已完成 **Phase 1~3**，Phase 4 进行中：
+项目按 7 个阶段渐进实现，当前已完成 **Phase 1~5**，Phase 6 进行中：
 
 | 阶段 | 目标 | 里程碑 |
 |------|------|--------|
@@ -174,8 +177,8 @@ AgentForge/
 | Phase 2 | 让 Agent 有手 | 工具系统、ReAct 循环、文件读取 ✅ |
 | Phase 3 | 安全与命令执行 | 安全护栏、PowerShell 命令执行确认 ✅ |
 | Phase 4 | 上网与摘要记忆 | HTTP 请求、网页搜索、Summary Memory ✅ |
-| Phase 5 | 技能系统与 MCP | 插件化扩展、MCP 协议兼容 🔵 进行中 |
-| Phase 6 | Planner 与 Reflection | 复杂任务规划、自我纠错、打磨体验 |
+| Phase 5 | 技能系统与 MCP | 插件化扩展、MCP 协议兼容 ✅ |
+| Phase 6 | Planner 与 Reflection | 复杂任务规划、自我纠错、打磨体验 🔵 进行中 |
 | Phase 7 | 长期记忆（可选进阶） | 向量数据库、Embedding 检索、跨会话记忆 |
 
 ---

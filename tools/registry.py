@@ -8,7 +8,9 @@ class ToolRegistry:
         self.tools:dict[str,Tool]={}
 
     def register(self, tool: Tool):
-        self.tools[tool.name]=tool
+        if tool.name in self.tools:
+            raise ValueError(f"工具 '{tool.name}' 已被注册，不能重复注册")
+        self.tools[tool.name] = tool
 
     def get_all_tools(self) -> list:
         return [tool.to_openai_format() for tool in self.tools.values()]

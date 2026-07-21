@@ -56,3 +56,5 @@ search_web_tool = Tool(
     },
     function=search_web_impl
 )
+
+SKILL_TOOLS = [search_web_tool]

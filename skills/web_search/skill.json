@@ -1,0 +1,8 @@
+{
+  "name": "web_search",
+  "description":"使用 DuckDuckGo 搜索引擎查询信息。当用户问'查一下''搜索''最新情况'等开放问题时使用。",
+  "version": "v1.4",
+  "tools":["search_web"],
+  "config": [],
+  "author": "Shinomiya-s"
+}

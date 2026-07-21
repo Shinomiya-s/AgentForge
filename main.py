@@ -6,7 +6,7 @@ from agent.core import AgentCore
 from agent.llm.openai_provider import OpenAICompatibleProvider
 from agent.memory import Memory
 from agent.safety import SafetyLayer, SafetyResult
-from skills.web_search.tools import search_web_tool
+from skills.loader import SkillLoader
 from tools.built_in import BUILT_IN_TOOLS
 from tools.registry import ToolRegistry
 
@@ -44,8 +44,9 @@ def main():
     registry = ToolRegistry()
     for tool in BUILT_IN_TOOLS:
         registry.register(tool)
-    registry.register(search_web_tool)
-
+    loader = SkillLoader("skills", registry)
+    loaded = loader.load_all()
+    print(f"共加载 {len(loaded)} 个技能")
     safety_config = config.get("safety", {})
     level_map = safety_config.get("levels", {})
 
