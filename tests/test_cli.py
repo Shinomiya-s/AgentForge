@@ -8,4 +8,4 @@ while True:
     if user_input == "/exit":
         print("再见！")
         break
-    cli.display(f"你说了：{user_input}")
+    cli.display_info(f"你说了：{user_input}")

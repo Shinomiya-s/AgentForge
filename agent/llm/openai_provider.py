@@ -1,4 +1,5 @@
 import json
+import time
 
 from .base import LLMInterface, LLMResponse
 import openai
@@ -12,15 +13,7 @@ class OpenAICompatibleProvider(LLMInterface):
             base_url=self.base_url
         )
 
-        # 初始化 openai 客户端
-        # 注意：新版 openai 库（1.x）用 client = openai.OpenAI(...) 的方式
-        # base_url 如果传了就用传的，没传就用默认（OpenAI 官方地址）
-        self.client = openai.OpenAI(
-            api_key=self.api_key,
-            base_url=self.base_url
-        )
-
-    def chat(self, messages, tools=None):
+    def chat(self, messages, tools=None, max_retries=3):
         """
         调用 LLM API，返回 LLMResponse
 
@@ -32,31 +25,38 @@ class OpenAICompatibleProvider(LLMInterface):
             max_tokens=2048,    # 最大回复长度
         )
         """
-        try:
-            # 1. 调用 API
-            kwargs = {
-                "model": self.model,
-                "messages": messages,
-                "temperature": 0.7,
-                "max_tokens": self.max_tokens,
-                "timeout": 30,
-            }
-            if tools:
-                kwargs["tools"] = tools
+        for attempt in range(max_retries):
+            try:
+                # 1. 调用 API
+                kwargs = {
+                    "model": self.model,
+                    "messages": messages,
+                    "temperature": 0.7,
+                    "max_tokens": self.max_tokens,
+                    "timeout": 30,
+                }
+                if tools:
+                    kwargs["tools"] = tools
 
-            response = self.client.chat.completions.create(**kwargs)
-        except openai.AuthenticationError:
-            # API Key 错了
-            return LLMResponse(content="错误：API Key 无效，请检查 config.yaml")
-        except openai.APIConnectionError:
-            # 网络问题
-            return LLMResponse(content="错误：无法连接到 LLM 服务，请检查网络")
-        except openai.NotFoundError as e:
-            # 模型不存在
-            return LLMResponse(content=f"错误：模型不存在，请检查 model ID。详情：{e}")
-        except Exception as e:
-            # 兜底
-            return LLMResponse(content=f"未知错误：{e}")
+                response = self.client.chat.completions.create(**kwargs)
+                break
+            except openai.AuthenticationError:
+                # API Key 错了
+                return LLMResponse(content="错误：API Key 无效，请检查 config.yaml")
+            except openai.NotFoundError as e:
+                # 模型不存在
+                return LLMResponse(content=f"错误：模型不存在，请检查 model ID。详情：{e}")
+            except Exception as e:
+                # 判断是不是最后一次尝试
+                if attempt == max_retries - 1:
+                    raise  # 最后一次失败，把异常抛出去让上层处理
+
+                # 不是最后一次，等几秒再试
+                # "指数退避"
+                wait_time = 2 ** (attempt + 1)
+                # 打印一条日志，告诉用户"正在重试..."
+                print(f"[LLM] 调用失败（{e}），{wait_time}秒后重试（第{attempt + 1}次）...")
+                time.sleep(wait_time)
             # 解析消息
         message = response.choices[0].message
         content = message.content or ""

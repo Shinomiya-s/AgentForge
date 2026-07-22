@@ -46,7 +46,7 @@ def main():
         registry.register(tool)
     loader = SkillLoader("skills", registry)
     loaded = loader.load_all()
-    print(f"共加载 {len(loaded)} 个技能")
+    cli.display_info(f"共加载 {len(loaded)} 个技能")
     safety_config = config.get("safety", {})
     level_map = safety_config.get("levels", {})
 
@@ -79,16 +79,25 @@ def main():
 
         # 处理命令
         if user_input == "/exit":
-            cli.display("再见！")
+            cli.display_info("再见！")
             break
 
         if user_input == "/reset":
             memory.clear()
-            cli.display("记忆已清空。")
+            cli.display_info("记忆已清空。")
             continue
 
-        response = core.run_turn(user_input)
-        cli.display(response)
+        if user_input == "/tools":
+            tools = registry.get_all_tools()
+            for tool in tools:
+                print(f"- {tool['function']['name']}: {tool['function']['description']}")
+            continue
+
+        try:
+            response = core.run_turn(user_input)
+            cli.display_agent(response)
+        except Exception as e:
+            cli.display_warning(f"系统错误：{e}")
 
 
 if __name__ == "__main__":
