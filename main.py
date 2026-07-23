@@ -93,6 +93,11 @@ def main():
                 print(f"- {tool['function']['name']}: {tool['function']['description']}")
             continue
 
+        if core.memory.should_summarize():
+            old_msgs = core.memory.get_messages_to_summarize()
+            summary = core._generate_summary(old_msgs)
+            core.memory.apply_summary(summary)
+
         try:
             response = core.run_turn(user_input)
             cli.display_agent(response)

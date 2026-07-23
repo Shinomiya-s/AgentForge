@@ -4,7 +4,7 @@
   <img src="https://img.shields.io/badge/Python-3.10+-blue?logo=python">
   <img src="https://img.shields.io/badge/Architecture-ReAct-orange">
   <img src="https://img.shields.io/badge/CLI-Interactive-green">
-  <img src="https://img.shields.io/badge/Status-Phase_6_Core_Done,_Phase_7_In_Progress-brightgreen">
+  <img src="https://img.shields.io/badge/Status-Phase_6_Planner_Done,_Phase_7_Pending-brightgreen">
 </p>
 
 ---
@@ -19,20 +19,20 @@
 
 ## 核心能力
 
-| 能力 | 说明 | 状态                   |
-|------|------|----------------------|
-| CLI 对话 | 命令行交互式聊天，支持上下文记忆 | 已完成                  |
-| 文件读取 | 读取本地文件内容、列出目录 | 已完成                  |
-| 文件写入 | 创建/修改文件（高危操作需确认） | ✅ 已完成                |
-| 命令执行 | 执行 PowerShell 命令（高危操作需确认） | ✅ 已完成                |
-| HTTP 请求 | 访问网页 API、抓取网络数据 | ✅ 已完成                |
+| 能力 | 说明 | 状态                 |
+|------|------|--------------------|
+| CLI 对话 | 命令行交互式聊天，支持上下文记忆 | 已完成                |
+| 文件读取 | 读取本地文件内容、列出目录 | 已完成                |
+| 文件写入 | 创建/修改文件（高危操作需确认） | ✅ 已完成              |
+| 命令执行 | 执行 PowerShell 命令（高危操作需确认） | ✅ 已完成              |
+| HTTP 请求 | 访问网页 API、抓取网络数据 | ✅ 已完成              |
 | 网页搜索 | 集成 DuckDuckGo 搜索引擎查询信息 | ✅ 已完成 |
-| 摘要记忆 | 对话过长时自动摘要，防止上下文溢出 | ✅ 已完成                |
-| 技能系统 | 插件化扩展能力，支持 MCP 协议 | ✅ 已完成                |
-| 规划器 | 复杂任务拆解为步骤清单 | 🔵大半完成               |
-| 反思机制 | 生成回复后自我检查纠错 | 未实现                  |
-| 安全护栏 | 高危操作拦截与用户确认 | ✅ 已完成                |
-| 长期记忆 | 向量数据库存储用户偏好与项目背景 | Phase 7 实现           |
+| 摘要记忆 | 对话过长时自动摘要，防止上下文溢出 | ✅ 已完成              |
+| 技能系统 | 插件化扩展能力，支持 MCP 协议 | ✅ 已完成              |
+| 规划器 | 复杂任务拆解为步骤清单 | ✅ 核心已完成           |
+| 反思机制 | 生成回复后自我检查纠错 | 未实现                |
+| 安全护栏 | 高危操作拦截与用户确认 | ✅ 已完成              |
+| 长期记忆 | 向量数据库存储用户偏好与项目背景 | Phase 7 实现         |
 
 ---
 
@@ -178,7 +178,7 @@ AgentForge/
 | Phase 3 | 安全与命令执行 | 安全护栏、PowerShell 命令执行确认 ✅                           |
 | Phase 4 | 上网与摘要记忆 | HTTP 请求、网页搜索、Summary Memory ✅                      |
 | Phase 5 | 技能系统与 MCP | 插件化扩展、MCP 协议兼容 ✅                                   |
-| Phase 6 | Planner 与 Reflection | 任务规划器、CLI 分色、/tools 命令、Python 执行、全局错误处理、重试机制 ✅ |
+| Phase 6 | Planner 与 Reflection | 任务规划器、CLI 分色、/tools 命令、Python 执行、全局错误处理、重试机制、**步骤间上下文传递** ✅ |
 | Phase 7 | 长期记忆（可选进阶） | 向量数据库、Embedding 检索、跨会话记忆 🔵进行中                     |
 
 ---
