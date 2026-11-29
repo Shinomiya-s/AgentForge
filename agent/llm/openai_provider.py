@@ -47,16 +47,7 @@ class OpenAICompatibleProvider(LLMInterface):
                 # 模型不存在
                 return LLMResponse(content=f"错误：模型不存在，请检查 model ID。详情：{e}")
             except Exception as e:
-                # 判断是不是最后一次尝试
-                if attempt == max_retries - 1:
-                    raise  # 最后一次失败，把异常抛出去让上层处理
-
-                # 不是最后一次，等几秒再试
-                # "指数退避"
-                wait_time = 2 ** (attempt + 1)
-                # 打印一条日志，告诉用户"正在重试..."
-                print(f"[LLM] 调用失败（{e}），{wait_time}秒后重试（第{attempt + 1}次）...")
-                time.sleep(wait_time)
+                raise
             # 解析消息
         message = response.choices[0].message
         content = message.content or ""

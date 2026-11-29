@@ -1,4 +1,6 @@
 import subprocess
+import sys
+
 from tools.base import ToolResult, Tool
 
 
@@ -8,6 +10,8 @@ def execute_command_impl(command: str) -> ToolResult:
         result=subprocess.run([
             "powershell", "-Command", command],
             capture_output=True,
+            encoding="utf-8",
+            errors="replace",
             text=True,
             timeout=30
         )
@@ -36,11 +40,13 @@ execute_command_tool = Tool(
     function=execute_command_impl
 )
 
-def python_execute_impl(code: str) -> ToolResult:
+def sys_execute_impl(code: str) -> ToolResult:
     try:
         result = subprocess.run(
-            ["python", "-c", code],
+            [sys.executable, "-c", code],
             capture_output=True,
+            encoding="utf-8",
+            errors="replace",
             text=True,
             timeout=30
         )
@@ -53,8 +59,8 @@ def python_execute_impl(code: str) -> ToolResult:
     except Exception as e:
         return ToolResult(success=False, error=str(e))
 
-python_execute_tool = Tool(
-    name="python_execute",
+sys_execute_tool = Tool(
+    name="sys_execute_tool",
     description="执行 Python 代码，返回 stdout 输出。适合计算、数据处理、字符串操作等。",
     parameters={
         "type": "object",
@@ -66,5 +72,5 @@ python_execute_tool = Tool(
         },
         "required": ["code"]
     },
-    function=python_execute_impl
+    function=sys_execute_impl
 )

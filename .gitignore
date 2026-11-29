@@ -28,3 +28,8 @@ Thumbs.db
 *.log
 
 design.md
+nextToDo.md
+learning.md
+
+# === 用户自建插件 ===
+skills/user/

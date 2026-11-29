@@ -91,7 +91,7 @@ class AgentCore:
                             if user_confirmed:
                                 # 用户确认，执行
                                 result = self.registry.execute(tool_name, params)
-                                observation = result.output if result.success else result.error
+                                observation = result.output or result.error or "（工具无输出）"
                             else:
                                 # 用户拒绝
                                 observation = "用户拒绝执行此操作"
@@ -107,8 +107,13 @@ class AgentCore:
                             "content": observation
                         })
                         tool_call_count += 1
-            final_message = f"尝试了 {max_tool_calls} 次工具调用都没搞定，我放弃了。可能是网络问题或者权限问题，换个思路试试吧？"
-            self.memory.add_assistant(final_message)
+                messages.append({
+                    "role": "user",
+                    "content": "工具调用次数已达上限。请立即根据已获得的工具结果给出最终答案，不要再调用任何工具。"
+                })
+                summary_response = self.llm.chat(messages)
+                final_message = summary_response.content or "（工具已用尽，未能生成答案）"
+                self.memory.add_assistant(final_message)
             return final_message
         except Exception as e:
             # 把错误信息也加到 Memory 里（可选，让 LLM 知道刚才失败了）
